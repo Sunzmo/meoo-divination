@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "status": "completed",
+    "content": "更新手势检测逻辑：手掌旋转、握拳停止、OK选择",
+    "priority": "high"
+  },
+  {
+    "id": "2",
+    "status": "completed",
+    "content": "调整视觉样式匹配视频：深蓝紫背景、金色卡牌",
+    "priority": "high"
+  },
+  {
+    "id": "3",
+    "status": "completed",
+    "content": "更新牌轮布局和选中效果",
+    "priority": "high"
+  },
+  {
+    "id": "4",
+    "status": "completed",
+    "content": "构建测试验证",
+    "priority": "high"
+  }
+]

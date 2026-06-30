@@ -1,0 +1,9 @@
+The file /home/project/src/components/TarotCard.tsx has been updated. Made 1 replacement.
+
+Here's the result of running `cat -n` on a snippet of the edited file:
+   1→import type { TarotCard as TarotCardType } from '@/types';
+   2→
+   3→interface TarotCardProps {
+   4→  card: TarotCardType;
+   5→  reversed?: boolean;
+   6→  faceUp?: boolean;

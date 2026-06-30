@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博塔罗 - Cyber Tarot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cyan: #18e0ff;
+            --cyan-hot: #00ffff;
+            --cyan-muted: #0e6475;
+            --cyan-ghost: #082934;
+            --magenta: #ff3cf2;
+            --magenta-hot: #ff00ff;
+            --magenta-muted: #6d216f;
+            --hazard: #f7ff4a;
+            --danger: #ff2a6d;
+            --void: #020205;
+            --midnight: #050512;
+            --panel: #0b0c10;
+            --panel-elevated: #111827;
+            --text-primary: #ffffff;
+            --text-secondary: #c8d7e8;
+            --text-muted: #7a8ca6;
+            --border: #1b4c5c;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--midnight);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* 3D星空粒子背景 */
+        #starfield {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-ray {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: ray-sweep 12s ease-in-out infinite;
+        }
+
+        .ray-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--cyan) 0%, transparent 70%);
+            top: -20%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .ray-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--magenta) 0%, transparent 70%);
+            bottom: -10%;
+            right: -5%;
+            animation-delay: -4s;
+        }
+
+        .ray-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--purple) 0%, transparent 70%);
+            top: 40%;
+            left: 30%;
+            animation-delay: -8s;
+        }
+
+        @keyframes ray-sweep {
+            0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.3; }
+            50% { transform: rotate(180deg) scale(1.2); opacity: 0.6; }
+        }
+
+        /* 扫描线效果 */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.02) 0px,
+                rgba(255, 255, 255, 0.02) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 开场动画 */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--void);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .intro-logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 72px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--cyan) 0%, var(--magenta) 50%, var(--cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glitch-text 3s ease-in-out infinite;
+            text-shadow: 0 0 40px rgba(24, 224, 255, 0.5);
+        }
+
+        @keyframes glitch-text {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(2px, -2px); }
+            60% { transform: translate(-2px, -2px); }
+            80% { transform: translate(2px, 2px); }
+        }
+
+        .intro-subtitle {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-top: 24px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        .intro-loading {
+            width: 300px;
+            height: 2px;
+            background: var(--border);
+            margin-top: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-loading-bar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--magenta));
+            animation: loading 3s ease-out forwards;
+            box-shadow: 0 0 20px var(--cyan);
+        }
+
+        @keyframes loading {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        .skip-btn {
+            position: absolute;
+            bottom: 60px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 12px 24px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            transition: all 0.3s ease;
+        }
+
+        .skip-btn:hover {
+            color: var(--cyan);
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px rgba(24, 224, 255, 0.3);
+        }
+
+        /* 主界面 */
+        #main-interface {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #main-interface.visible {
+            opacity: 1;
+        }
+
+        /* 中央牌轮区域 */
+        .card-wheel-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-center {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--cyan-ghost) 0%, transparent 70%);
+            border: 2px solid var(--cyan-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            animation: center-pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes center-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(24, 224, 255, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(24, 224, 255, 0.6); }
+        }
+
+        .wheel-center::before {
+            content: '✦';
+            font-size: 48px;
+            color: var(--cyan);
+            text-shadow: 0 0 20px var(--cyan);
+        }
+
+        /* 塔罗牌 */
+        .tarot-card {
+            position: absolute;
+            width: 80px;
+            height: 130px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4a3b6b 0%, #2d1b4e 50%, #1a0f2e 100%);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .tarot-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--cyan) 0%, var(--magenta) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .tarot-card:hover {
+            transform: scale(1.15) rotateY(15deg) rotateX(5deg);
+            border-color: var(--cyan);
+            box-shadow: 0 0 40px rgba(24, 224, 255, 0.6), 0 0 80px rgba(24, 224, 255, 0.3);
+        }
+
+        .tarot-card:hover::before {
+            opacity: 1;
+        }
+
+        .tarot-card.selected {
+            border-color: var(--hazard);
+            box-shadow: 0 0 40px rgba(247, 255, 74, 0.6);
+            transform: scale(1.2);
+        }
+
+        .tarot-card.selected::after {
+            content: attr(data-index);
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--hazard);
+            color: var(--void);
+            font-family: 'Orbitron', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-back {
+            width: 100%;
+            height: 100%;
+            border-radius: 6px;
+            background: 
+                linear-gradient(45deg, transparent 48%, var(--cyan-muted) 49%, var(--cyan-muted) 51%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, var(--cyan-muted) 49%, var(--cyan-muted) 51%, transparent 52%),
+                linear-gradient(135deg, #4a3b6b 0%, #2d1b4e 50%, #1a0f2e 100%);
+            background-size: 20px 20px, 20px 20px, 100% 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-back::after {
+            content: '☆';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: var(--cyan);
+            opacity: 0.6;
+        }
+
+        /* 选择区指示 */
+        .selection-zone {
+            position: absolute;
+            bottom: 80px;
+            width: 100px;
+            height: 100px;
+            border: 3px dashed var(--cyan);
+            border-radius: 50%;
+            animation: zone-pulse 2s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes zone-pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        .selection-zone::before {
+            content: '选择区';
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            color: var(--cyan);
+            letter-spacing: 0.1em;
+        }
+
+        /* 右侧UI面板 */
+        .side-panel {
+            width: 280px;
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-header {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-btn {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            padding: 14px 20px;
+            background: transparent;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--cyan);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .panel-btn:hover::before {
+            opacity: 0.1;
+        }
+
+        .panel-btn:hover {
+            box-shadow: 0 0 20px rgba(24, 224, 255, 0.4);
+            text-shadow: 0 0 10px var(--cyan);
+        }
+
+        .panel-btn.magenta {
+            border-color: var(--magenta);
+            color: var(--magenta);
+        }
+
+        .panel-btn.magenta:hover {
+            box-shadow: 0 0 20px rgba(255, 60, 242, 0.4);
+            text-shadow: 0 0 10px var(--magenta);
+        }
+
+        .panel-btn.magenta::before {
+            background: var(--magenta);
+        }
+
+        .panel-section {
+            margin-top: 20px;
+        }
+
+        .panel-section-title {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            margin-bottom: 12px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            padding: 12px;
+            background: var(--void);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .history-item .time {
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        /* 底部手势提示 */
+        .gesture-hint {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 280px;
+            background: linear-gradient(to top, var(--void) 0%, transparent 100%);
+            padding: 40px 60px 30px;
+            z-index: 100;
+        }
+
+        .gesture-hint-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .gesture-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .gesture-icon {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: var(--panel);
+        }
+
+        .gesture-item.active .gesture-icon {
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px rgba(24, 224, 255, 0.4);
+        }
+
+        .gesture-item.active {
+            color: var(--cyan);
+        }
+
+        /* 选中卡牌预览 */
+        .selected-preview {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            display: flex;
+            gap: 16px;
+            z-index: 50;
+        }
+
+        .preview-card {
+            width: 60px;
+            height: 90px;
+            border-radius: 6px;
+            background: var(--panel);
+            border: 2px solid var(--hazard);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            color: var(--hazard);
+            box-shadow: 0 0 20px rgba(247, 255, 74, 0.3);
+        }
+
+        /* 标题 */
+        .main-title {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 30px rgba(24, 224, 255, 0.5);
+            z-index: 50;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .side-panel {
+                width: 240px;
+            }
+            .wheel-container {
+                width: 500px;
+                height: 500px;
+            }
+            .gesture-hint {
+                right: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .side-panel {
+                display: none;
+            }
+            .gesture-hint {
+                right: 0;
+            }
+            .wheel-container {
+                width: 400px;
+                height: 400px;
+            }
+            .intro-logo {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D星空粒子背景 -->
+    <div id="starfield">
+        <div class="ambient-ray ray-1"></div>
+        <div class="ambient-ray ray-2"></div>
+        <div class="ambient-ray ray-3"></div>
+        <canvas id="particle-canvas"></canvas>
+    </div>
+    
+    <!-- 扫描线 -->
+    <div class="scanlines"></div>
+
+    <!-- 开场动画 -->
+    <div id="intro-screen">
+        <div class="intro-logo">赛博塔罗</div>
+        <div class="intro-subtitle">CYBER TAROT DIVINATION</div>
+        <div class="intro-loading">
+            <div class="intro-loading-bar"></div>
+        </div>
+        <button class="skip-btn" onclick="skipIntro()">[ 跳过 ]</button>
+    </div>
+
+    <!-- 主界面 -->
+    <div id="main-interface">
+        <!-- 标题 -->
+        <div class="main-title">赛博塔罗</div>
+
+        <!-- 选中预览 -->
+        <div class="selected-preview">
+            <div class="preview-card">1</div>
+            <div class="preview-card">2</div>
+            <div class="preview-card">3</div>
+        </div>
+
+        <!-- 中央牌轮 -->
+        <div class="card-wheel-area">
+            <div class="wheel-container" id="wheel">
+                <div class="wheel-center"></div>
+                <!-- 塔罗牌将通过JS动态生成 -->
+            </div>
+            <div class="selection-zone"></div>
+        </div>
+
+        <!-- 右侧UI面板 -->
+        <div class="side-panel">
+            <div class="panel-header">控制面板</div>
+            
+            <button class="panel-btn" onclick="reshuffle()">
+                <span>⟲ 重新洗牌</span>
+            </button>
+            
+            <button class="panel-btn magenta" onclick="toggleFullscreen()">
+                <span>⛶ 全屏切换</span>
+            </button>
+
+            <div class="panel-section">
+                <div class="panel-section-title">抽卡记录</div>
+                <div class="history-list">
+                    <div class="history-item">
+                        <div>愚者 · 正位</div>
+                        <div class="time">2024.01.15 14:32</div>
+                    </div>
+                    <div class="history-item">
+                        <div>魔术师 · 逆位</div>
+                        <div class="time">2024.01.15 14:28</div>
+                    </div>
+                    <div class="history-item">
+                        <div>女祭司 · 正位</div>
+                        <div class="time">2024.01.15 14:25</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部手势提示 -->
+        <div class="gesture-hint">
+            <div class="gesture-hint-content">
+                <div class="gesture-item active">
+                    <div class="gesture-icon">👋</div>
+                    <span>手掌晃动转动牌轮</span>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-icon">☝️</div>
+                    <span>手指指向选中卡牌</span>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-icon">✊</div>
+                    <span>握拳取消选择</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 粒子系统
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.color = Math.random() > 0.5 ? '#18e0ff' : '#ff3cf2';
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.min(150, (canvas.width * canvas.height) / 8000);
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            animationId = requestAnimationFrame(animateParticles);
+        }
+
+        // 初始化
+        resizeCanvas();
+        initParticles();
+        animateParticles();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+
+        // 开场动画
+        let introTimeout;
+        
+        function skipIntro() {
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('main-interface').classList.add('visible');
+            clearTimeout(introTimeout);
+        }
+
+        introTimeout = setTimeout(() => {
+            skipIntro();
+        }, 3500);
+
+        // 生成塔罗牌
+        const wheel = document.getElementById('wheel');
+        const cardCount = 12;
+        const radius = 220;
+        let rotation = 0;
+        let isDragging = false;
+        let startX = 0;
+        let startRotation = 0;
+
+        function createCards() {
+            wheel.innerHTML = '<div class="wheel-center"></div>';
+            
+            for (let i = 0; i < cardCount; i++) {
+                const angle = (i / cardCount) * Math.PI * 2;
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                
+                const card = document.createElement('div');
+                card.className = 'tarot-card';
+                card.dataset.index = i + 1;
+                card.style.transform = `translate(${x}px, ${y}px) rotate(${angle + Math.PI/2}rad)`;
+                card.innerHTML = '<div class="card-back"></div>';
+                
+                card.addEventListener('click', () => selectCard(card));
+                
+                wheel.appendChild(card);
+            }
+        }
+
+        createCards();
+
+        // 牌轮旋转
+        wheel.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            startRotation = rotation;
+            wheel.style.cursor = 'grabbing';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const deltaX = e.clientX - startX;
+            rotation = startRotation + deltaX * 0.5;
+            updateWheelRotation();
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            wheel.style.cursor = 'grab';
+        });
+
+        // 触摸支持
+        wheel.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+            startRotation = rotation;
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const deltaX = e.touches[0].clientX - startX;
+            rotation = startRotation + deltaX * 0.5;
+            updateWheelRotation();
+        });
+
+        document.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+
+        function updateWheelRotation() {
+            const cards = wheel.querySelectorAll('.tarot-card');
+            cards.forEach((card, i) => {
+                const angle = ((i / cardCount) * Math.PI * 2) + (rotation * Math.PI / 180);
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                card.style.transform = `translate(${x}px, ${y}px) rotate(${angle + Math.PI/2}rad)`;
+            });
+        }
+
+        // 选中卡牌
+        let selectedCards = [];
+
+        function selectCard(card) {
+            if (card.classList.contains('selected')) {
+                card.classList.remove('selected');
+                selectedCards = selectedCards.filter(c => c !== card);
+            } else if (selectedCards.length < 3) {
+                card.classList.add('selected');
+                selectedCards.push(card);
+            }
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const previews = document.querySelectorAll('.preview-card');
+            previews.forEach((preview, i) => {
+                if (i < selectedCards.length) {
+                    preview.style.opacity = '1';
+                    preview.textContent = selectedCards[i].dataset.index;
+                } else {
+                    preview.style.opacity = '0.3';
+                    preview.textContent = i + 1;
+                }
+            });
+        }
+
+        // 重新洗牌
+        function reshuffle() {
+            rotation = 0;
+            selectedCards.forEach(card => card.classList.remove('selected'));
+            selectedCards = [];
+            updatePreview();
+            
+            // 随机旋转
+            const randomRotation = Math.random() * 360;
+            rotation = randomRotation;
+            updateWheelRotation();
+        }
+
+        // 全屏切换
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // 手势提示动画
+        const gestureItems = document.querySelectorAll('.gesture-item');
+        let currentGesture = 0;
+
+        setInterval(() => {
+            gestureItems.forEach(item => item.classList.remove('active'));
+            gestureItems[currentGesture].classList.add('active');
+            currentGesture = (currentGesture + 1) % gestureItems.length;
+        }, 3000);
+
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                rotation -= 30;
+                updateWheelRotation();
+            } else if (e.key === 'ArrowRight') {
+                rotation += 30;
+                updateWheelRotation();
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                reshuffle();
+            }
+        });
+    </script>
+</body>
+</html>

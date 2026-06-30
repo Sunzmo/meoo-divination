@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "status": "completed",
+    "content": "重新设计3D弧形牌轮布局",
+    "priority": "high"
+  },
+  {
+    "id": "2",
+    "status": "completed",
+    "content": "添加金色边框和发光效果",
+    "priority": "high"
+  },
+  {
+    "id": "3",
+    "status": "completed",
+    "content": "实现中间牌正面、两边牌背面效果",
+    "priority": "high"
+  },
+  {
+    "id": "4",
+    "status": "completed",
+    "content": "构建测试验证",
+    "priority": "medium"
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm --version)",
+      "Bash(npm --version)",
+      "Bash(corepack --version)",
+      "Bash(corepack enable *)",
+      "Bash(npx pnpm *)",
+      "Bash(npx vite *)",
+      "Bash(curl -s http://localhost:3015)",
+      "Bash(npx tsc *)",
+      "Bash(curl -s http://localhost:3015/)",
+      "Bash(pnpm dev *)",
+      "Bash(npx --version)",
+      "Bash(open *)"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "1",
+    "content": "安装MediaPipe Hands依赖",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "2",
+    "content": "创建手势识别Hook (useHandTracking)",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "3",
+    "content": "创建手势判定逻辑 (gestureDetection)",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "4",
+    "content": "修改ShufflingDeck组件 - 添加洗牌手势识别",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "5",
+    "content": "创建CuttingDeck组件 - 切牌手势识别",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "6",
+    "content": "修改CardSelection组件 - 添加抽牌手势（食指指向）",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "7",
+    "content": "修改CardReveal组件 - 添加翻牌手势（捏合）",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "8",
+    "content": "修改Interpretation组件 - 添加解读手势（手掌朝上）",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "9",
+    "content": "创建摄像头预览组件 (CameraPreview)",
+    "status": "completed",
+    "priority": "medium"
+  },
+  {
+    "id": "10",
+    "content": "整合手势流程到主页面",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "11",
+    "content": "构建测试",
+    "status": "completed",
+    "priority": "high"
+  }
+]

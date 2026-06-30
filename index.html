@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>meoo-app-name</title>
+    <style>
+      /* 内联样式确保主题色立即生效，避免闪烁 */
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+      }
+      html.light, html.light body {
+        background-color: #ffffff !important;
+        color: #000000;
+      }
+      html.dark, html.dark body {
+        background-color: #1a1a1a !important;
+        color: #ffffff;
+      }
+    </style>
+    <script>
+      // 在 React 加载前立即设置主题，避免闪烁
+      (function() {
+        const isInIframe = window.self !== window.top;
+
+        function applyThemeToDOM(theme) {
+          document.documentElement.classList.remove('light', 'dark');
+          document.documentElement.classList.add(theme);
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        if (isInIframe) {
+          // 监听父窗口主动推送的主题消息
+          window.addEventListener('message', function(event) {
+            if (event.data && typeof event.data.theme === 'string') {
+              var theme = event.data.theme;
+              if (theme === 'light' || theme === 'dark') {
+                applyThemeToDOM(theme);
+              }
+            }
+          });
+        } else {
+          // 非 iframe 环境，使用默认 light 主题
+          applyThemeToDOM('light');
+        }
+      })();
+    </script>
+    <!-- 预加载 MediaPipe WASM 文件 -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <script>
+      // 预初始化 MediaPipe Module 对象 - 完整的文件系统存根
+      window.Module = window.Module || {};
+      window.Module.FS_createPath = function() {};
+      window.Module.FS_createDataFile = function() {};
+      window.Module.FS_createLazyFile = function() {};
+      window.Module.FS_createDevice = function() {};
+      window.Module.FS_unlink = function() {};
+      window.Module.FS_mkdir = function() {};
+      window.Module.FS_chmod = function() {};
+      window.Module.FS_writeFile = function() {};
+      window.Module.FS_readFile = function() {};
+      window.Module.FS_stat = function() { return { mode: 0 }; };
+      window.Module.FS_isDir = function() { return false; };
+      window.Module.FS_isFile = function() { return false; };
+      window.Module.FS_isLink = function() { return false; };
+      window.Module.FS_lookupPath = function() { return { node: null }; };
+      window.Module.FS_getMode = function() { return 0; };
+      window.Module.FS_joinPath = function(parts) { return parts.join('/'); };
+      window.Module.FS_normalizePath = function(path) { return path; };
+      window.Module.FS_getPath = function(node) { return ''; };
+      window.Module.FS_hashName = function(parentid, name) { return name; };
+      window.Module.FS_hashRemoveNode = function() {};
+      window.Module.FS_hashAddNode = function() {};
+      window.Module.FS_hashMoveNode = function() {};
+      window.Module.FS_readdir = function() { return []; };
+      window.Module.FS_rmdir = function() {};
+      window.Module.FS_rename = function() {};
+      window.Module.FS_syncfs = function() {};
+      window.Module.FS_mount = function() {};
+      window.Module.FS_unmount = function() {};
+      window.Module.FS_msync = function() {};
+      window.Module.FS_truncate = function() {};
+      window.Module.FS_ftruncate = function() {};
+      window.Module.FS_utime = function() {};
+      window.Module.FS_open = function() { return { fd: 1 }; };
+      window.Module.FS_close = function() {};
+      window.Module.FS_llseek = function() { return 0; };
+      window.Module.FS_read = function() { return 0; };
+      window.Module.FS_write = function() { return 0; };
+      window.Module.FS_allocate = function() {};
+      window.Module.FS_mmap = function() { return 0; };
+      window.Module.FS_munmap = function() { return 0; };
+      window.Module.FS_ioctl = function() { return 0; };
+      window.Module.FS_poll = function() { return 0; };
+      window.Module.FS_createStream = function() { return { fd: 1 }; };
+      window.Module.FS_getStream = function() { return null; };
+      window.Module.FS_closeStream = function() {};
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "content": "初始化 Meoo Cloud 云服务",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "2",
+    "content": "设计并创建占卜历史记录表结构",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "3",
+    "content": "添加 RLS 策略（匿名访问）",
+    "status": "completed",
+    "priority": "high"
+  },
+  {
+    "id": "4",
+    "content": "验证数据库表创建成功",
+    "status": "completed",
+    "priority": "medium"
+  }
+]
